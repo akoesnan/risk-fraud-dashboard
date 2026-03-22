@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Indonesia Power Plants Map — Interactive Energy Infrastructure</title>
+    <meta name="description"
+        content="Interactive map of all 594+ power plants in Indonesia. Explore coal, gas, hydro, geothermal, solar, wind, and more. Data from OpenStreetMap.">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet MarkerCluster CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- App CSS -->
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-left">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <circle cx="14" cy="14" r="12" stroke="url(#grad1)" stroke-width="2.5" fill="none" />
+                    <path d="M10 18L14 8L18 18" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <line x1="11" y1="15" x2="17" y2="15" stroke="url(#grad1)" stroke-width="1.5"
+                        stroke-linecap="round" />
+                    <defs>
+                        <linearGradient id="grad1" x1="0" y1="0" x2="28" y2="28">
+                            <stop offset="0%" stop-color="#00d2ff" />
+                            <stop offset="100%" stop-color="#7b2ff7" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <div class="header-titles">
+                <h1>Indonesia Power Plants</h1>
+                <p class="subtitle">Interactive Energy Infrastructure Map</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="header-stat" id="header-total-plants">
+                <span class="stat-value">—</span>
+                <span class="stat-label">Plants</span>
+            </div>
+            <div class="header-stat" id="header-total-mw">
+                <span class="stat-value">—</span>
+                <span class="stat-label">Total MW</span>
+            </div>
+            <button id="toggle-sidebar" class="btn-icon" title="Toggle Sidebar">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <rect x="3" y="4" width="14" height="2" rx="1" />
+                    <rect x="3" y="9" width="14" height="2" rx="1" />
+                    <rect x="3" y="14" width="14" height="2" rx="1" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main id="app-main">
+        <!-- Sidebar -->
+        <!-- Mobile Backdrop -->
+        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+        <aside id="sidebar" class="sidebar">
+            <!-- Mobile Swipe Handle -->
+            <div class="sidebar-handle" id="sidebar-handle">
+                <div class="sidebar-handle-bar"></div>
+            </div>
+            <!-- Search -->
+            <div class="sidebar-section" id="search-section">
+                <div class="search-wrapper">
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path
+                            d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242 1.156a5 5 0 1 1 0-10 5 5 0 0 1 0 10z" />
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search power plants..." autocomplete="off">
+                    <button id="search-clear" class="search-clear hidden">&times;</button>
+                </div>
+            </div>
+
+            <!-- Fuel Type Filters -->
+            <div class="sidebar-section" id="filter-section">
+                <div class="section-header">
+                    <h3>Fuel Type</h3>
+                    <div class="filter-actions">
+                        <button id="filter-all" class="btn-small">All</button>
+                        <button id="filter-none" class="btn-small">None</button>
+                    </div>
+                </div>
+                <div id="filter-list" class="filter-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="sidebar-section" id="stats-section">
+                <div class="section-header">
+                    <h3>Statistics</h3>
+                </div>
+                <div id="stats-content" class="stats-content">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Plant List -->
+            <div class="sidebar-section" id="list-section">
+                <div class="section-header">
+                    <h3>Plant List</h3>
+                    <span id="list-count" class="badge">0</span>
+                </div>
+                <div id="plant-list" class="plant-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="sidebar-footer">
+                <p>Data © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>
+                    contributors</p>
+                <p>Analysis © <a href="https://openinframap.org" target="_blank">OpenInfraMap</a></p>
+            </div>
+        </aside>
+
+        <!-- Map Container -->
+        <!-- Mobile FAB to open sidebar -->
+        <button id="mobile-fab" class="mobile-fab">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 0L10.5 5.5L16 6.5L12 10.5L13 16L8 13L3 16L4 10.5L0 6.5L5.5 5.5L8 0Z" />
+            </svg>
+            596 Power Plants
+        </button>
+
+        <div id="map-container">
+            <div id="map"></div>
+            <!-- Legend -->
+            <div id="map-legend" class="map-legend">
+                <h4>Legend</h4>
+                <div id="legend-items" class="legend-items">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <!-- App JS -->
+    <script src="app.js"></script>
+</body>
+
+</html>
