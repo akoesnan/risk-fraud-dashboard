@@ -1,163 +1,665 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Indonesia Power Plants Map — Interactive Energy Infrastructure</title>
-    <meta name="description"
-        content="Interactive map of all 594+ power plants in Indonesia. Explore coal, gas, hydro, geothermal, solar, wind, and more. Data from OpenStreetMap.">
-
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <!-- Leaflet MarkerCluster CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <!-- App CSS -->
-    <link rel="stylesheet" href="index.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BNPL Risk & Fraud Monitoring Dashboard — Real-time transaction monitoring for online and offline channels">
+  <title>RiskGuard — BNPL Risk & Fraud Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
-
 <body>
+
+<div class="app-layout">
+
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🛡️</div>
+      <div>
+        <h1>RiskGuard</h1>
+        <div class="brand-sub">BNPL Fraud Command Center</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-item active" data-section="overview">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Monitoring</div>
+        <div class="nav-item" data-section="transactions">
+          <span class="nav-icon">💳</span>
+          <span>Transactions</span>
+        </div>
+        <div class="nav-item" data-section="fraud">
+          <span class="nav-icon">🚨</span>
+          <span>Fraud Analytics</span>
+          <span class="nav-badge">Live</span>
+        </div>
+        <div class="nav-item" data-section="risk">
+          <span class="nav-icon">⚠️</span>
+          <span>Risk & Alerts</span>
+          <span class="nav-badge" id="alert-count-badge">24</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Intelligence</div>
+        <div class="nav-item" data-section="merchants">
+          <span class="nav-icon">🏪</span>
+          <span>Merchant Risk</span>
+        </div>
+        <div class="nav-item" data-section="portfolio">
+          <span class="nav-icon">📈</span>
+          <span>Portfolio & Credit</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">System</div>
+        <div class="nav-item" data-section="geo">
+          <span class="nav-icon">🌏</span>
+          <span>Geo Intelligence</span>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ========== MAIN ========== -->
+  <main class="main-content">
+
     <!-- Header -->
-    <header id="app-header">
-        <div class="header-left">
-            <div class="logo">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                    <circle cx="14" cy="14" r="12" stroke="url(#grad1)" stroke-width="2.5" fill="none" />
-                    <path d="M10 18L14 8L18 18" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" />
-                    <line x1="11" y1="15" x2="17" y2="15" stroke="url(#grad1)" stroke-width="1.5"
-                        stroke-linecap="round" />
-                    <defs>
-                        <linearGradient id="grad1" x1="0" y1="0" x2="28" y2="28">
-                            <stop offset="0%" stop-color="#00d2ff" />
-                            <stop offset="100%" stop-color="#7b2ff7" />
-                        </linearGradient>
-                    </defs>
-                </svg>
-            </div>
-            <div class="header-titles">
-                <h1>Indonesia Power Plants</h1>
-                <p class="subtitle">Interactive Energy Infrastructure Map</p>
-            </div>
+    <header class="top-header">
+      <div class="header-left">
+        <h2 id="page-title">Dashboard Overview</h2>
+        <div class="header-tag">● Live</div>
+      </div>
+      <div class="header-right">
+        <span class="header-time" id="header-time">17:26:09</span>
+        <div class="channel-tabs" id="global-channel-tabs">
+          <button class="channel-tab active" data-channel="all">All</button>
+          <button class="channel-tab" data-channel="online">🌐 Online</button>
+          <button class="channel-tab" data-channel="offline">🏬 Offline</button>
         </div>
-        <div class="header-right">
-            <div class="header-stat" id="header-total-plants">
-                <span class="stat-value">—</span>
-                <span class="stat-label">Plants</span>
-            </div>
-            <div class="header-stat" id="header-total-mw">
-                <span class="stat-value">—</span>
-                <span class="stat-label">Total MW</span>
-            </div>
-            <button id="toggle-sidebar" class="btn-icon" title="Toggle Sidebar">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                    <rect x="3" y="4" width="14" height="2" rx="1" />
-                    <rect x="3" y="9" width="14" height="2" rx="1" />
-                    <rect x="3" y="14" width="14" height="2" rx="1" />
-                </svg>
-            </button>
-        </div>
+        <button class="header-btn" title="Refresh Data" onclick="location.reload()">🔄</button>
+      </div>
     </header>
 
-    <!-- Main Layout -->
-    <main id="app-main">
-        <!-- Sidebar -->
-        <!-- Mobile Backdrop -->
-        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <div class="dashboard-content">
 
-        <aside id="sidebar" class="sidebar">
-            <!-- Mobile Swipe Handle -->
-            <div class="sidebar-handle" id="sidebar-handle">
-                <div class="sidebar-handle-bar"></div>
-            </div>
-            <!-- Search -->
-            <div class="sidebar-section" id="search-section">
-                <div class="search-wrapper">
-                    <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                        <path
-                            d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242 1.156a5 5 0 1 1 0-10 5 5 0 0 1 0 10z" />
-                    </svg>
-                    <input type="text" id="search-input" placeholder="Search power plants..." autocomplete="off">
-                    <button id="search-clear" class="search-clear hidden">&times;</button>
-                </div>
-            </div>
+      <!-- =========================== OVERVIEW SECTION =========================== -->
+      <div class="section active" id="section-overview">
 
-            <!-- Fuel Type Filters -->
-            <div class="sidebar-section" id="filter-section">
-                <div class="section-header">
-                    <h3>Fuel Type</h3>
-                    <div class="filter-actions">
-                        <button id="filter-all" class="btn-small">All</button>
-                        <button id="filter-none" class="btn-small">None</button>
-                    </div>
-                </div>
-                <div id="filter-list" class="filter-list">
-                    <!-- Populated by JS -->
-                </div>
-            </div>
-
-            <!-- Stats -->
-            <div class="sidebar-section" id="stats-section">
-                <div class="section-header">
-                    <h3>Statistics</h3>
-                </div>
-                <div id="stats-content" class="stats-content">
-                    <!-- Populated by JS -->
-                </div>
-            </div>
-
-            <!-- Plant List -->
-            <div class="sidebar-section" id="list-section">
-                <div class="section-header">
-                    <h3>Plant List</h3>
-                    <span id="list-count" class="badge">0</span>
-                </div>
-                <div id="plant-list" class="plant-list">
-                    <!-- Populated by JS -->
-                </div>
-            </div>
-
-            <!-- Footer -->
-            <div class="sidebar-footer">
-                <p>Data © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>
-                    contributors</p>
-                <p>Analysis © <a href="https://openinframap.org" target="_blank">OpenInfraMap</a></p>
-            </div>
-        </aside>
-
-        <!-- Map Container -->
-        <!-- Mobile FAB to open sidebar -->
-        <button id="mobile-fab" class="mobile-fab">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                <path d="M8 0L10.5 5.5L16 6.5L12 10.5L13 16L8 13L3 16L4 10.5L0 6.5L5.5 5.5L8 0Z" />
-            </svg>
-            596 Power Plants
-        </button>
-
-        <div id="map-container">
-            <div id="map"></div>
-            <!-- Legend -->
-            <div id="map-legend" class="map-legend">
-                <h4>Legend</h4>
-                <div id="legend-items" class="legend-items">
-                    <!-- Populated by JS -->
-                </div>
-            </div>
+        <!-- KPI Bar -->
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Transactions</div>
+            <div class="kpi-value cyan" id="kpi-txn">—</div>
+            <div class="kpi-sub" id="kpi-txn-sub">Online: — | Offline: —</div>
+            <div class="kpi-sparkline"><canvas id="spark-txn"></canvas></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Fraud Detection Rate</div>
+            <div class="kpi-value magenta" id="kpi-fraud">—</div>
+            <div class="kpi-sub" id="kpi-fraud-sub">— flagged today</div>
+            <div class="kpi-sparkline"><canvas id="spark-fraud"></canvas></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Exposure</div>
+            <div class="kpi-value amber" id="kpi-exposure">—</div>
+            <div class="kpi-sub">Outstanding BNPL credit</div>
+            <div class="kpi-sparkline"><canvas id="spark-exposure"></canvas></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Chargeback Rate</div>
+            <div class="kpi-value" id="kpi-chargeback">—</div>
+            <div class="kpi-sub"><span class="down">↗ +0.03%</span> vs yesterday</div>
+            <div class="kpi-sparkline"><canvas id="spark-chargeback"></canvas></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Avg Risk Score</div>
+            <div class="kpi-value green" id="kpi-risk">—</div>
+            <div class="kpi-sub"><span class="up">↘ -2.1</span> vs 7-day avg</div>
+            <div class="kpi-sparkline"><canvas id="spark-risk"></canvas></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Blocked Transactions</div>
+            <div class="kpi-value purple" id="kpi-blocked">—</div>
+            <div class="kpi-sub" id="kpi-blocked-sub">Auto-blocked today</div>
+            <div class="kpi-sparkline"><canvas id="spark-blocked"></canvas></div>
+          </div>
         </div>
-    </main>
 
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Leaflet MarkerCluster JS -->
-    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-    <!-- App JS -->
-    <script src="app.js"></script>
+        <!-- Transaction Volume + Fraud Donut -->
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📈</span> Transaction Volume (30 Days)</div>
+              <div class="card-filters">
+                <button class="filter-btn active" data-range="30d">30D</button>
+                <button class="filter-btn" data-range="7d">7D</button>
+                <button class="filter-btn" data-range="24h">24H</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-txn-volume"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🎯</span> Fraud by Category</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-donut">
+                <canvas id="chart-fraud-donut"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fraud Trend + Heatmap -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📉</span> Fraud Trend (30 Days)</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-fraud-trend"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🔥</span> Fraud Heatmap (Hour × Day)</div>
+            </div>
+            <div class="card-body">
+              <div class="heatmap-grid" id="fraud-heatmap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indonesia Fraud Map -->
+        <div class="full-width">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🗺️</span> Indonesia Fraud Heatmap</div>
+              <div class="card-filters">
+                <button class="filter-btn active" data-mapview="fraud">Fraud Cases</button>
+                <button class="filter-btn" data-mapview="risk">Risk Score</button>
+              </div>
+            </div>
+            <div class="card-body no-pad">
+              <div id="overview-map" class="leaflet-map"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Alerts + Risk Distribution -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🔔</span> Recent Alerts</div>
+              <span class="badge badge-critical" id="critical-count">— critical</span>
+            </div>
+            <div class="card-body no-pad">
+              <div class="alert-feed" id="overview-alerts"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📊</span> Risk Score Distribution</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-risk-dist"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================== TRANSACTIONS SECTION =========================== -->
+      <div class="section" id="section-transactions">
+        <div class="section-header">
+          <h3 class="section-title">Transaction <span class="accent">Monitoring</span></h3>
+          <div class="channel-tabs" id="txn-channel-tabs">
+            <button class="channel-tab active" data-txnchannel="all">All Channels</button>
+            <button class="channel-tab" data-txnchannel="online">🌐 Online</button>
+            <button class="channel-tab" data-txnchannel="offline">🏬 Offline</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📈</span> Online Transaction Volume</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-online-vol"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📈</span> Offline Transaction Volume</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-offline-vol"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="full-width">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🌏</span> Transaction Volume by City</div>
+            </div>
+            <div class="card-body no-pad">
+              <div class="geo-table-container">
+                <table class="data-table" id="geo-table">
+                  <thead>
+                    <tr>
+                      <th>City</th>
+                      <th>Online Txns</th>
+                      <th>Offline Txns</th>
+                      <th>Fraud Cases</th>
+                      <th>Avg Risk</th>
+                      <th>Top Merchant</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="full-width">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">⚖️</span> Channel Comparison</div>
+            </div>
+            <div class="card-body">
+              <div class="comparison-grid" id="channel-comparison"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================== FRAUD ANALYTICS SECTION =========================== -->
+      <div class="section" id="section-fraud">
+        <div class="section-header">
+          <h3 class="section-title">Fraud <span class="accent">Analytics</span></h3>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📉</span> Fraud Trend by Type</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-fraud-trend-2"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🎯</span> Fraud Categories</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-donut">
+                <canvas id="chart-fraud-donut-2"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🔥</span> Fraud Heatmap</div>
+            </div>
+            <div class="card-body">
+              <div class="heatmap-grid" id="fraud-heatmap-2"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">⚡</span> Velocity Alerts</div>
+            </div>
+            <div class="card-body" id="velocity-alerts-container" style="max-height:350px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div class="full-width">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🏷️</span> Fraud by Merchant Category (MCC)</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-mcc-fraud"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================== RISK & ALERTS SECTION =========================== -->
+      <div class="section" id="section-risk">
+        <div class="section-header">
+          <h3 class="section-title">Risk Scoring & <span class="accent">Alerts</span></h3>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📊</span> Risk Score Distribution</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-risk-dist-2"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🔔</span> Live Alert Feed</div>
+              <span class="badge badge-critical" id="critical-count-2">—</span>
+            </div>
+            <div class="card-body no-pad">
+              <div class="alert-feed" id="live-alerts" style="max-height:340px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">👤</span> Top Flagged Users</div>
+            </div>
+            <div class="card-body no-pad" style="overflow-x:auto">
+              <table class="data-table" id="flagged-users-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Risk Score</th>
+                    <th>Flagged / Total</th>
+                    <th>Amount</th>
+                    <th>Channel</th>
+                    <th>Flags</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">⚙️</span> Rule Engine Summary</div>
+            </div>
+            <div class="card-body no-pad" style="overflow-x:auto">
+              <table class="data-table" id="rule-engine-table">
+                <thead>
+                  <tr>
+                    <th>Rule</th>
+                    <th>Triggered</th>
+                    <th>Blocked</th>
+                    <th>False Positive %</th>
+                    <th>Avg Risk</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================== MERCHANT RISK SECTION =========================== -->
+      <div class="section" id="section-merchants">
+        <div class="section-header">
+          <h3 class="section-title">Merchant <span class="accent">Risk Monitoring</span></h3>
+          <div class="channel-tabs" id="merchant-tabs">
+            <button class="channel-tab active" data-merchantchannel="online">🌐 Online Merchants</button>
+            <button class="channel-tab" data-merchantchannel="offline">🏬 Offline Merchants</button>
+          </div>
+        </div>
+
+        <div class="full-width">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📋</span> Merchant Risk Ranking</div>
+            </div>
+            <div class="card-body no-pad" style="overflow-x:auto">
+              <table class="data-table" id="merchant-risk-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Merchant</th>
+                    <th>MCC</th>
+                    <th>Risk Score</th>
+                    <th>Total Txns</th>
+                    <th>Volume</th>
+                    <th>Chargeback %</th>
+                    <th>Refund %</th>
+                    <th>Flagged</th>
+                    <th>City</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🏷️</span> Risk by MCC</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-mcc-risk"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🔍</span> Suspicious Patterns</div>
+            </div>
+            <div class="card-body" id="suspicious-patterns" style="max-height:350px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div class="full-width">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">⚖️</span> Online vs Offline Merchant Comparison</div>
+            </div>
+            <div class="card-body">
+              <div class="comparison-grid" id="merchant-comparison"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================== PORTFOLIO & CREDIT SECTION =========================== -->
+      <div class="section" id="section-portfolio">
+        <div class="section-header">
+          <h3 class="section-title">Portfolio & <span class="accent">Credit Risk</span></h3>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📊</span> Delinquency Rates</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-delinquency"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📈</span> Vintage Analysis (Cumulative Default)</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-vintage"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indonesia Delinquency Map -->
+        <div class="full-width">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🗺️</span> Indonesia Delinquency Heatmap</div>
+              <div class="card-filters">
+                <button class="filter-btn active" data-delinqview="delinquency">Delinquency Rate</button>
+                <button class="filter-btn" data-delinqview="exposure">Exposure Amount</button>
+              </div>
+            </div>
+            <div class="card-body no-pad">
+              <div id="delinquency-map" class="leaflet-map"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🎯</span> Collection Efficiency</div>
+            </div>
+            <div class="card-body">
+              <div class="gauge-container">
+                <div class="chart-container" style="height:200px;">
+                  <canvas id="chart-gauge"></canvas>
+                </div>
+                <div class="gauge-value text-green" id="gauge-value">—%</div>
+                <div class="gauge-label">Collection Rate</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🎲</span> Default Risk Band Distribution</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-risk-band"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================== GEO INTELLIGENCE SECTION =========================== -->
+      <div class="section" id="section-geo">
+        <div class="section-header">
+          <h3 class="section-title">Geographic <span class="accent">Intelligence</span></h3>
+        </div>
+
+        <!-- Full Indonesia Fraud Map -->
+        <div class="full-width">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🗺️</span> Indonesia Fraud & Risk Map</div>
+              <div class="channel-tabs" id="geo-map-tabs">
+                <button class="channel-tab active" data-geomapview="fraud">🔴 Fraud Cases</button>
+                <button class="channel-tab" data-geomapview="risk">🟡 Risk Score</button>
+                <button class="channel-tab" data-geomapview="volume">🔵 Txn Volume</button>
+              </div>
+            </div>
+            <div class="card-body no-pad">
+              <div id="geo-map" class="leaflet-map leaflet-map-lg"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">🌏</span> Fraud Cases by City</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-geo-fraud"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📊</span> Avg Risk Score by City</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-md">
+                <canvas id="chart-geo-risk"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="full-width">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="card-icon">📋</span> City-Level Intelligence</div>
+            </div>
+            <div class="card-body no-pad">
+              <div class="geo-table-container">
+                <table class="data-table" id="geo-table-2">
+                  <thead>
+                    <tr>
+                      <th>City</th>
+                      <th>Online Txns</th>
+                      <th>Offline Txns</th>
+                      <th>Fraud Cases</th>
+                      <th>Fraud Rate</th>
+                      <th>Avg Risk</th>
+                      <th>Top Merchant</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dashboard-content -->
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
-
 </html>
